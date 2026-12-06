@@ -1,64 +1,70 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1f2527">
+<meta name="theme-color" content="#fbf6f6">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
 <title>Ma cave</title>
 <style>
-:root{--bg:#1f2527;--fg:#ece7dc;--mut:#9aa3a0;--ln:#37403f;--in:#2a3234;--wine:#c4425a;--gold:#d9ae55;color-scheme:dark}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,sans-serif;padding:env(safe-area-inset-top) 0 96px}
-h1{font:italic 400 2.2rem/1 Georgia,'Iowan Old Style',serif;margin:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 var(--f);padding:env(safe-area-inset-top) 0 110px}
+h1{font:var(--hf);margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
 header,.bar,#fl,#warn,#cnt,main{max-width:680px;margin:0 auto;padding-left:16px;padding-right:16px}
-header{display:flex;justify-content:space-between;align-items:baseline;padding-top:18px;padding-bottom:10px}
-.lnk{background:none;border:0;color:var(--mut);padding:8px 0 8px 14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-#warn{color:var(--gold);padding-top:4px;padding-bottom:4px;font-size:.9rem}
+header{display:flex;justify-content:space-between;align-items:center;padding-top:20px;padding-bottom:10px}
+.lnk{background:none;border:0;color:var(--acc);padding:8px 0 8px 14px;cursor:pointer;font-weight:600}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#warn{color:var(--acc);padding-top:4px;padding-bottom:4px;font-size:.9rem}
 .bar{display:flex;gap:8px;padding-bottom:8px;align-items:center}
-input,select,textarea{background:var(--in);border:1px solid var(--ln);border-radius:6px;padding:10px 12px;width:100%}
+input,select,textarea{background:var(--in);border:1px solid var(--ln);border-radius:var(--r);padding:11px 14px;width:100%}
 #fl{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-bottom:10px}
 #fl label{display:flex;gap:8px;align-items:center;font-size:.9rem}
-input[type=checkbox]{width:auto}
-#cnt{color:var(--mut);font-size:.85rem;padding-bottom:4px}
-.row{display:grid;grid-template-columns:6px 1fr 64px;gap:12px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--ln);padding:12px 0;cursor:pointer}
-.row:last-child{border-bottom:1px solid var(--ln)}
-.row b{font:600 1.1rem/1.25 Georgia,'Iowan Old Style',serif;display:block}
-.row small{color:var(--mut);display:block}
+input[type=checkbox]{width:auto;accent-color:var(--acc)}
+#cnt{color:var(--mut);font-size:.85rem;padding-bottom:6px}
+main{display:grid;gap:var(--g)}
+.row{display:grid;grid-template-columns:6px 1fr 64px;gap:12px;width:100%;text-align:left;background:none;border:0;padding:12px 0;cursor:pointer}
+.row b{font:var(--nf);display:block}.row small{color:var(--mut);display:block}
 .row i{font-style:normal;color:var(--gold);letter-spacing:.1em}
-.row img,.ph{width:64px;height:64px;object-fit:cover;border-radius:4px;background:var(--in);display:block}
+.row img,.ph{width:64px;height:64px;object-fit:cover;border-radius:6px;background:var(--in);display:block}
+.bio{font:700 .68rem/1 var(--f);font-style:normal;background:#cfe8cc;color:#1f5a2c;border-radius:99px;padding:3px 7px;vertical-align:middle}
 .empty{color:var(--mut);padding:32px 0;text-align:center}
-#add{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;border:0;background:var(--wine);color:#fff;font-size:2rem;line-height:1}
+#add{z-index:5;position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));border:0;background:var(--acc);color:var(--on);display:flex;gap:8px;align-items:center;justify-content:center;cursor:pointer;font-weight:600}
+#add b{font-size:1.8rem;line-height:1;font-weight:400}#add span{display:none}
 dialog{width:100%;max-width:560px;height:100dvh;max-height:100dvh;margin:0 auto;border:0;background:var(--bg);color:var(--fg);padding:0;overflow:auto}
 dialog::backdrop{background:#000a}
 form{padding:calc(16px + env(safe-area-inset-top)) 16px 40px;display:grid;gap:12px}
 form>label,.fld{display:grid;gap:4px;color:var(--mut);font-size:.9rem}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ck{display:flex;gap:8px;align-items:center;color:var(--fg);font-size:1rem}
 .pho{display:flex;gap:12px;align-items:center}.pho>div{display:grid;gap:6px;flex:1}
-.btn{border:0;border-radius:6px;padding:12px;background:var(--wine);color:#fff;text-align:center;cursor:pointer}
-.btn.sec{background:var(--in);color:var(--fg)}.btn.del{background:none;color:var(--wine);text-decoration:underline}
-.tg{display:flex;flex-wrap:wrap;gap:6px;background:var(--in);border:1px solid var(--ln);border-radius:6px;padding:6px}
-.tg span{background:var(--ln);color:var(--fg);border-radius:4px;padding:2px 2px 2px 8px}
+.btn{border:0;border-radius:var(--r);padding:13px;background:var(--acc);color:var(--on);text-align:center;cursor:pointer;font-weight:600}
+.btn.sec{background:var(--in);color:var(--fg)}.btn.del{background:none;color:var(--acc)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;background:var(--in);border:1px solid var(--ln);border-radius:var(--r);padding:6px}
+.tg span{background:var(--ln);color:var(--fg);border-radius:99px;padding:2px 2px 2px 10px}
 .tg span button{background:none;border:0;padding:0 8px;cursor:pointer;color:var(--mut)}
 .tg input{border:0;background:none;flex:1;min-width:9ch;padding:6px}
 .st button{background:none;border:0;font-size:2rem;color:var(--ln);padding:0 4px;cursor:pointer}.st .on{color:var(--gold)}
+:root{--bg:#fbf6f6;--fg:#241a1c;--mut:#7a6a6d;--ln:#e6d8db;--in:#f1e5e7;--acc:#8c2b43;--on:#fff;--gold:#c27d12;--r:16px;--f:Inter,system-ui,sans-serif;--hf:700 2.1rem/1.1 var(--f);--nf:650 1.05rem/1.3 var(--f);--g:10px}
+h1{letter-spacing:-.03em}.bar input{border-radius:99px;border-color:transparent}
+.row{background:#f4e9eb;border-radius:24px;padding:12px;grid-template-columns:72px 1fr 8px}
+.row img,.ph{order:-1;width:72px;height:72px;border-radius:18px}.s{order:2;border-radius:99px;margin:6px 0}
+#add{border-radius:20px;padding:16px 22px;box-shadow:0 6px 18px #8c2b4355}#add span{display:inline}
 </style></head><body>
 <header><h1>Ma cave</h1><div><button class="lnk" id="bk">Sauvegarder</button><label class="lnk">Importer<input type="file" id="imp" accept=".json,application/json" hidden></label></div></header>
 <div id="warn" hidden>Aucune sauvegarde depuis plus d’un mois. Appuie sur Sauvegarder.</div>
-<div class="bar"><input id="q" type="search" placeholder="Rechercher un vin, un terroir, un accord"><button class="lnk" id="ftg">Filtres</button></div>
+<div class="bar"><input id="q" type="search" placeholder="Rechercher un vin"><button class="lnk" id="ftg">Filtres</button></div>
 <section id="fl" hidden>
 <select id="fc"></select>
 <select id="fn"><option value="0">Toutes les notes</option><option value="3">3 étoiles et plus</option><option value="4">4 étoiles et plus</option><option value="5">5 étoiles</option></select>
 <select id="ftr"></select><select id="fa"></select>
 <input id="fp" type="number" inputmode="decimal" min="0" placeholder="Prix maximum (€)">
 <label><input type="checkbox" id="fv">En cave seulement</label>
+<label><input type="checkbox" id="fb">Bio seulement</label>
 <label><input type="checkbox" id="fr">À racheter</label>
 <button class="lnk" id="fx" style="justify-self:start;padding-left:0">Effacer les filtres</button>
 </section>
 <p id="cnt"></p>
 <main id="list"></main>
-<button id="add" aria-label="Ajouter un vin">+</button>
+<button id="add" aria-label="Ajouter un vin"><b>+</b><span>Ajouter</span></button>
 <datalist id="d-ter"></datalist><datalist id="d-acc"></datalist>
 <dialog id="dlg"><form id="f">
 <div class="pho"><img id="pv" class="ph" alt="">
@@ -73,7 +79,7 @@ form>label,.fld{display:grid;gap:4px;color:var(--mut);font-size:.9rem}
 <div class="fld">Mon appréciation<div class="st" id="st"></div></div>
 <label>Commentaire de dégustation<textarea name="com" rows="3"></textarea></label>
 <label>Ce que m’a dit le caviste<textarea name="cav" rows="2"></textarea></label>
-<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="rach">À racheter</label>
+<div class="two"><label class="ck"><input type="checkbox" name="bio">Bio</label><label class="ck"><input type="checkbox" name="rach">À racheter</label></div>
 <button class="btn">Enregistrer</button><button type="button" class="btn sec" id="cx">Annuler</button><button type="button" class="btn del" id="rm" hidden>Supprimer ce vin</button>
 </form></dialog>
 <script>
@@ -85,12 +91,12 @@ const tx=(m,f)=>new Promise((ok,ko)=>{const t=db.transaction('b',m),r=f(t.object
 const load=async()=>{all=await tx('readonly',s=>s.getAll());all.sort((a,b)=>b.id-a.id);render()};
 const uniq=k=>[...new Set(all.flatMap(b=>b[k]||[]))].sort((a,b)=>a.localeCompare(b,'fr'));
 const fill=(sel,vals,first)=>{const v=sel.value;sel.innerHTML=`<option value="">${first}</option>`+vals.map(x=>`<option>${esc(x)}</option>`).join('');sel.value=v};
-const flt=()=>({q:$('#q').value,c:$('#fc').value,t:$('#ftr').value,a:$('#fa').value,n:+$('#fn').value,p:parseFloat($('#fp').value),cave:$('#fv').checked,rach:$('#fr').checked});
+const flt=()=>({q:$('#q').value,c:$('#fc').value,t:$('#ftr').value,a:$('#fa').value,n:+$('#fn').value,p:parseFloat($('#fp').value),cave:$('#fv').checked,rach:$('#fr').checked,bio:$('#fb').checked});
 const mt=(b,f)=>{
  if(f.c&&b.col!==f.c)return 0;if(f.t&&!b.ter.includes(f.t))return 0;if(f.a&&!b.acc.includes(f.a))return 0;
  if(f.n&&b.note<f.n)return 0;if(f.p>=0&&(b.prix==null||b.prix>f.p))return 0;
- if(f.cave&&!(b.qte>0))return 0;if(f.rach&&!b.rach)return 0;
- if(f.q.trim()){const h=norm([b.nom,b.dom,b.mil,...b.ter,...b.acc,b.com,b.cav].join(' '));if(!norm(f.q).split(/\s+/).filter(Boolean).every(w=>h.includes(w)))return 0}
+ if(f.cave&&!(b.qte>0))return 0;if(f.rach&&!b.rach)return 0;if(f.bio&&!b.bio)return 0;
+ if(f.q.trim()){const h=norm([b.nom,b.dom,b.mil,b.bio?'bio':'',...b.ter,...b.acc,b.com,b.cav].join(' '));if(!norm(f.q).split(/\s+/).filter(Boolean).every(w=>h.includes(w)))return 0}
  return 1};
 function render(){
  fill($('#ftr'),uniq('ter'),'Tous les terroirs');fill($('#fa'),uniq('acc'),'Tous les accords');
@@ -99,7 +105,7 @@ function render(){
  $('#cnt').textContent=L.length+(L.length<all.length?' sur '+all.length:'')+' vin'+(all.length>1?'s':'');
  $('#list').innerHTML=L.length?L.map(b=>{let u='';if(b.photo){u=URL.createObjectURL(b.photo);urls.push(u)}
   const meta=[b.prix!=null&&b.prix+' €',b.qte>0?b.qte+' en cave':'bu',b.rach&&'à racheter'].filter(Boolean).join(', ');
-  return `<button class="row" data-id="${b.id}"><span style="background:${HEX[b.col]}"></span><span><b>${esc(b.nom)}</b><small>${esc(cap(b.col)+(b.dom?', '+b.dom:'')+(b.mil?' '+b.mil:''))}</small><small>${esc(b.ter.join(', '))}</small>${b.note?`<i>${'★'.repeat(b.note)}${'☆'.repeat(5-b.note)}</i>`:''}<small>${esc(meta)}</small></span>${u?`<img src="${u}" alt="">`:'<span class="ph"></span>'}</button>`}).join('')
+  return `<button class="row" data-id="${b.id}" style="--w:${HEX[b.col]}"><span class="s" style="background:${HEX[b.col]}"></span><span class="t"><b>${esc(b.nom)}${b.bio?' <em class="bio">Bio</em>':''}</b><small>${esc(cap(b.col)+(b.dom?', '+b.dom:'')+(b.mil?' '+b.mil:''))}</small><small>${esc(b.ter.join(', '))}</small>${b.note?`<i>${'★'.repeat(b.note)}${'☆'.repeat(5-b.note)}</i>`:''}<small>${esc(meta)}</small></span>${u?`<img src="${u}" alt="">`:'<span class="ph"></span>'}</button>`}).join('')
   :`<p class="empty">${all.length?'Aucun vin ne correspond à ces critères.':'Ta cave est vide. Appuie sur + après ton prochain achat.'}</p>`;
  $('#warn').hidden=!(all.length&&Date.now()-(+localStorage.getItem('lastBackup')||0)>30*864e5)}
 const pv=()=>{pu&&URL.revokeObjectURL(pu);pu=cur.photo?URL.createObjectURL(cur.photo):'';pu?$('#pv').src=pu:$('#pv').removeAttribute('src')};
@@ -107,7 +113,7 @@ const tags=k=>{$('#t-'+k).innerHTML=T[k].map((x,i)=>`<span>${esc(x)}<button type
 const stars=()=>{$('#st').innerHTML=[1,2,3,4,5].map(n=>`<button type="button" data-n="${n}" class="${n<=(cur.note||0)?'on':''}" aria-label="${n} sur 5">★</button>`).join('')};
 function edit(b){cur=b?{...b}:{};T.ter=[...(cur.ter||[])];T.acc=[...(cur.acc||[])];const f=$('#f');
  f.nom.value=cur.nom||'';f.dom.value=cur.dom||'';f.mil.value=cur.mil||'';f.col.value=cur.col||'rouge';f.prix.value=cur.prix??'';f.qte.value=cur.qte??1;
- f.com.value=cur.com||'';f.cav.value=cur.cav||'';f.rach.checked=!!cur.rach;pv();tags('ter');tags('acc');stars();$('#rm').hidden=!cur.id;$('#dlg').showModal();$('#dlg').scrollTop=0}
+ f.com.value=cur.com||'';f.cav.value=cur.cav||'';f.rach.checked=!!cur.rach;f.bio.checked=!!cur.bio;pv();tags('ter');tags('acc');stars();$('#rm').hidden=!cur.id;$('#dlg').showModal();$('#dlg').scrollTop=0}
 const addTag=i=>{const k=i.parentNode.id.slice(2);let v=i.value.replace(/,/g,'').trim();if(!v)return;
  v=uniq(k).find(x=>norm(x)===norm(v))||v;if(!T[k].some(x=>norm(x)===norm(v)))T[k].push(v);tags(k);$('#t-'+k+' input').focus()};
 const shrink=async f=>{const m=await createImageBitmap(f),k=Math.min(1,1200/Math.max(m.width,m.height)),c=document.createElement('canvas');c.width=Math.round(m.width*k);c.height=Math.round(m.height*k);c.getContext('2d').drawImage(m,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.8))};
@@ -127,7 +133,7 @@ $('#add').onclick=()=>edit();$('#cx').onclick=()=>$('#dlg').close();$('#bk').onc
 $('#imp').onchange=e=>{if(e.target.files[0])imp(e.target.files[0]);e.target.value=''};
 $('#ftg').onclick=()=>$('#fl').hidden=!$('#fl').hidden;
 $('#fx').onclick=()=>{document.querySelectorAll('#fl select,#fl input,#q').forEach(i=>i.type==='checkbox'?i.checked=false:i.value=i.tagName==='SELECT'&&i.id==='fn'?'0':'');render()};
-for(const s of['#q','#fc','#fn','#ftr','#fa','#fp','#fv','#fr'])['input','change'].forEach(ev=>$(s).addEventListener(ev,render));
+for(const s of['#q','#fc','#fn','#ftr','#fa','#fp','#fv','#fb','#fr'])['input','change'].forEach(ev=>$(s).addEventListener(ev,render));
 $('#st').onclick=e=>{const n=+e.target.dataset.n;if(n){cur.note=cur.note===n?0:n;stars()}};
 $('#rm').onclick=async()=>{if(confirm('Supprimer ce vin ?')){await tx('readwrite',s=>s.delete(cur.id));$('#dlg').close();load()}};
 for(const s of['#cam','#gal'])$(s).onchange=async e=>{const f=e.target.files[0];if(f){cur.photo=await shrink(f);pv()}e.target.value=''};
@@ -135,7 +141,7 @@ $('#f').addEventListener('keydown',e=>{if(e.target.matches('.tg input')&&(e.key=
 $('#f').addEventListener('change',e=>{if(e.target.matches('.tg input'))addTag(e.target)});
 $('#f').addEventListener('click',e=>{const b=e.target.closest('.tg button');if(b){const k=b.parentNode.parentNode.id.slice(2);T[k].splice(+b.dataset.i,1);tags(k)}});
 $('#f').onsubmit=async e=>{e.preventDefault();const f=e.target,
- b={...cur,nom:f.nom.value.trim(),dom:f.dom.value.trim(),mil:f.mil.value,col:f.col.value,ter:T.ter,acc:T.acc,prix:f.prix.value===''?null:+f.prix.value,qte:+f.qte.value||0,note:cur.note||0,com:f.com.value.trim(),cav:f.cav.value.trim(),rach:f.rach.checked,date:cur.date||new Date().toISOString().slice(0,10)};
+ b={...cur,nom:f.nom.value.trim(),dom:f.dom.value.trim(),mil:f.mil.value,col:f.col.value,ter:T.ter,acc:T.acc,prix:f.prix.value===''?null:+f.prix.value,qte:+f.qte.value||0,note:cur.note||0,com:f.com.value.trim(),cav:f.cav.value.trim(),rach:f.rach.checked,bio:f.bio.checked,date:cur.date||new Date().toISOString().slice(0,10)};
  await tx('readwrite',s=>s.put(b));$('#dlg').close();load()};
 (async()=>{
  $('#f').col.innerHTML=COL.map(c=>`<option value="${c}">${cap(c)}</option>`).join('');
