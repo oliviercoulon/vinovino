@@ -14,7 +14,7 @@ header,.bar,#fl,#warn,#cnt,main{max-width:680px;margin:0 auto;padding-left:16px;
 header{display:flex;justify-content:space-between;align-items:center;padding-top:20px;padding-bottom:10px}
 .lnk{background:none;border:0;color:var(--acc);padding:8px 0 8px 14px;cursor:pointer;font-weight:600}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-#warn{color:var(--acc);padding-top:4px;padding-bottom:4px;font-size:.9rem}
+#warn{display:block;width:100%;text-align:left;background:none;border:0;font-weight:600;cursor:pointer;color:var(--acc);padding-top:4px;padding-bottom:4px;font-size:.9rem}
 .bar{display:flex;gap:8px;padding-bottom:8px;align-items:center}
 input,select,textarea{background:var(--in);border:1px solid var(--ln);border-radius:var(--r);padding:11px 14px;width:100%}
 #fl{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-bottom:10px}
@@ -48,9 +48,24 @@ h1{letter-spacing:-.03em}.bar input{border-radius:99px;border-color:transparent}
 .row{background:#f4e9eb;border-radius:24px;padding:12px;grid-template-columns:72px 1fr 8px}
 .row img,.ph{order:-1;width:72px;height:72px;border-radius:18px}.s{order:2;border-radius:99px;margin:6px 0}
 #add{border-radius:20px;padding:16px 22px;box-shadow:0 6px 18px #8c2b4355}#add span{display:inline}
+#ft{margin:0;font:700 1.4rem/1.2 var(--f);letter-spacing:-.02em}
+.hero{position:relative;height:44dvh;min-height:240px;background:color-mix(in srgb,var(--w) 24%,var(--bg))}
+.hero img{width:100%;height:100%;object-fit:contain;display:block}
+.hero .x{position:absolute;top:calc(12px + env(safe-area-inset-top));left:12px;width:44px;height:44px;border-radius:50%;border:0;background:#fffd;color:#241a1c;font-size:1.7rem;line-height:1;cursor:pointer}
+.vb{position:relative;margin-top:-28px;padding:22px 20px 24px;display:grid;gap:14px;background:var(--bg);border-radius:28px 28px 0 0}
+.vb h2{margin:0;font:700 1.75rem/1.15 var(--f);letter-spacing:-.03em}.sub{margin:0;color:var(--mut)}
+.cs{display:flex;flex-wrap:wrap;gap:8px}
+.ch{display:inline-flex;align-items:center;gap:6px;background:var(--in);border-radius:99px;padding:6px 13px;font-size:.9rem}
+.ch i{width:10px;height:10px;border-radius:50%}.ch.bio2{background:#cfe8cc;color:#1f5a2c;font-weight:700}
+.facts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}
+.facts>div{background:#f4e9eb;border-radius:20px;padding:12px 8px;text-align:center}
+.facts b{display:block;font:700 1.15rem/1.3 var(--f)}.facts .gold{color:var(--gold);letter-spacing:.04em}.facts small{color:var(--mut);font-size:.8rem}
+.vb section{display:grid;gap:8px}.vb h3{margin:0;font:600 .85rem var(--f);color:var(--mut)}.vb p{margin:0}
+.q{border-left:3px solid var(--acc);padding-left:12px}.dt{color:var(--mut)}
+.act{position:sticky;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 20px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(#fbf6f600,var(--bg) 35%)}
 </style></head><body>
 <header><h1>Ma cave</h1><div><button class="lnk" id="bk">Sauvegarder</button><label class="lnk">Importer<input type="file" id="imp" accept=".json,application/json" hidden></label></div></header>
-<div id="warn" hidden>Aucune sauvegarde depuis plus d’un mois. Appuie sur Sauvegarder.</div>
+<button id="warn" hidden></button>
 <div class="bar"><input id="q" type="search" placeholder="Rechercher un vin"><button class="lnk" id="ftg">Filtres</button></div>
 <section id="fl" hidden>
 <select id="fc"></select>
@@ -66,7 +81,9 @@ h1{letter-spacing:-.03em}.bar input{border-radius:99px;border-color:transparent}
 <main id="list"></main>
 <button id="add" aria-label="Ajouter un vin"><b>+</b><span>Ajouter</span></button>
 <datalist id="d-ter"></datalist><datalist id="d-acc"></datalist>
+<dialog id="vw"><div id="vc"></div></dialog>
 <dialog id="dlg"><form id="f">
+<h2 id="ft"></h2>
 <div class="pho"><img id="pv" class="ph" alt="">
 <div><label class="btn sec">Photographier l’étiquette<input type="file" id="cam" accept="image/*" capture="environment" hidden></label>
 <label class="lnk" style="padding:0">Choisir dans la galerie<input type="file" id="gal" accept="image/*" hidden></label></div></div>
@@ -86,7 +103,9 @@ h1{letter-spacing:-.03em}.bar input{border-radius:99px;border-color:transparent}
 const $=s=>document.querySelector(s),COL=['rouge','blanc','rosé','champagne'],HEX={rouge:'#9b2335',blanc:'#efe6a8','rosé':'#e8a0aa',champagne:'#d6bd6e'};
 const cap=s=>s[0].toUpperCase()+s.slice(1),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const norm=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-let db,all=[],cur={},T={ter:[],acc:[]},urls=[],pu;
+const SEUIL=3;/* nombre de modifications non sauvegardées avant le rappel */
+const dirty=()=>localStorage.setItem('unsaved',(+localStorage.getItem('unsaved')||0)+1);
+let vu,vb,db,all=[],cur={},T={ter:[],acc:[]},urls=[],pu;
 const tx=(m,f)=>new Promise((ok,ko)=>{const t=db.transaction('b',m),r=f(t.objectStore('b'));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>ko(t.error)});
 const load=async()=>{all=await tx('readonly',s=>s.getAll());all.sort((a,b)=>b.id-a.id);render()};
 const uniq=k=>[...new Set(all.flatMap(b=>b[k]||[]))].sort((a,b)=>a.localeCompare(b,'fr'));
@@ -107,11 +126,13 @@ function render(){
   const meta=[b.prix!=null&&b.prix+' €',b.qte>0?b.qte+' en cave':'bu',b.rach&&'à racheter'].filter(Boolean).join(', ');
   return `<button class="row" data-id="${b.id}" style="--w:${HEX[b.col]}"><span class="s" style="background:${HEX[b.col]}"></span><span class="t"><b>${esc(b.nom)}${b.bio?' <em class="bio">Bio</em>':''}</b><small>${esc(cap(b.col)+(b.dom?', '+b.dom:'')+(b.mil?' '+b.mil:''))}</small><small>${esc(b.ter.join(', '))}</small>${b.note?`<i>${'★'.repeat(b.note)}${'☆'.repeat(5-b.note)}</i>`:''}<small>${esc(meta)}</small></span>${u?`<img src="${u}" alt="">`:'<span class="ph"></span>'}</button>`}).join('')
   :`<p class="empty">${all.length?'Aucun vin ne correspond à ces critères.':'Ta cave est vide. Appuie sur + après ton prochain achat.'}</p>`;
- $('#warn').hidden=!(all.length&&Date.now()-(+localStorage.getItem('lastBackup')||0)>30*864e5)}
+ const n=+localStorage.getItem('unsaved')||0,nv=!localStorage.getItem('lastBackup')&&all.length>=SEUIL;
+ $('#warn').hidden=!(n>=SEUIL||nv);
+ $('#warn').textContent=n>=SEUIL?n+' modification'+(n>1?'s':'')+' non sauvegardée'+(n>1?'s':'')+'. Appuie ici pour sauvegarder.':'Aucune sauvegarde pour l’instant. Appuie ici pour sauvegarder.'}
 const pv=()=>{pu&&URL.revokeObjectURL(pu);pu=cur.photo?URL.createObjectURL(cur.photo):'';pu?$('#pv').src=pu:$('#pv').removeAttribute('src')};
 const tags=k=>{$('#t-'+k).innerHTML=T[k].map((x,i)=>`<span>${esc(x)}<button type="button" data-i="${i}" aria-label="Retirer ${esc(x)}">×</button></span>`).join('')+`<input list="d-${k}" placeholder="Ajouter" enterkeyhint="done">`};
 const stars=()=>{$('#st').innerHTML=[1,2,3,4,5].map(n=>`<button type="button" data-n="${n}" class="${n<=(cur.note||0)?'on':''}" aria-label="${n} sur 5">★</button>`).join('')};
-function edit(b){cur=b?{...b}:{};T.ter=[...(cur.ter||[])];T.acc=[...(cur.acc||[])];const f=$('#f');
+function edit(b,copy){cur=b?{...b}:{};if(copy){delete cur.id;delete cur.date;cur.note=0;cur.com='';cur.qte=1;cur.rach=false}$('#ft').textContent=copy?'Copie d’un vin':cur.id?'Modifier le vin':'Nouveau vin';T.ter=[...(cur.ter||[])];T.acc=[...(cur.acc||[])];const f=$('#f');
  f.nom.value=cur.nom||'';f.dom.value=cur.dom||'';f.mil.value=cur.mil||'';f.col.value=cur.col||'rouge';f.prix.value=cur.prix??'';f.qte.value=cur.qte??1;
  f.com.value=cur.com||'';f.cav.value=cur.cav||'';f.rach.checked=!!cur.rach;f.bio.checked=!!cur.bio;pv();tags('ter');tags('acc');stars();$('#rm').hidden=!cur.id;$('#dlg').showModal();$('#dlg').scrollTop=0}
 const addTag=i=>{const k=i.parentNode.id.slice(2);let v=i.value.replace(/,/g,'').trim();if(!v)return;
@@ -123,26 +144,38 @@ async function backup(){
  file=new File([JSON.stringify({v:1,rows})],name,{type:'application/json'});
  try{if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:name});else throw 0}
  catch(e){if(e&&e.name==='AbortError')return;const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click()}
- localStorage.setItem('lastBackup',Date.now());render()}
+ localStorage.setItem('lastBackup',Date.now());localStorage.setItem('unsaved',0);render()}
 async function imp(file){try{const d=JSON.parse(await file.text());if(!Array.isArray(d.rows))throw 0;
  if(!confirm('Remplacer la cave actuelle par '+d.rows.length+' vin(s) du fichier ?'))return;
  const rows=await Promise.all(d.rows.map(async r=>({...r,photo:r.photo?await(await fetch(r.photo)).blob():null})));
- await tx('readwrite',s=>{s.clear();rows.forEach(r=>s.put(r))});await load()}catch{alert('Ce fichier n’est pas une sauvegarde de Ma cave.')}}
-$('#list').onclick=e=>{const r=e.target.closest('.row');if(r)edit(all.find(b=>b.id==r.dataset.id))};
-$('#add').onclick=()=>edit();$('#cx').onclick=()=>$('#dlg').close();$('#bk').onclick=backup;
+ await tx('readwrite',s=>{s.clear();rows.forEach(r=>s.put(r))});localStorage.setItem('unsaved',0);await load()}catch{alert('Ce fichier n’est pas une sauvegarde de Ma cave.')}}
+function show(b){vb=b;vu&&URL.revokeObjectURL(vu);vu=b.photo?URL.createObjectURL(b.photo):'';
+ const H=HEX[b.col],cs=a=>a.map(x=>`<span class="ch">${esc(x)}</span>`).join(''),sec=(t,h)=>h?`<section><h3>${t}</h3>${h}</section>`:'',
+ d=b.date?new Date(b.date).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):'';
+ $('#vc').innerHTML=`<div class="hero" style="--w:${H}">${vu?`<img src="${vu}" alt="Étiquette de ${esc(b.nom)}">`:''}<button class="x" id="vx" aria-label="Fermer">×</button></div>
+<div class="vb"><h2>${esc(b.nom)}</h2><p class="sub">${esc([b.dom,b.mil].filter(Boolean).join(', '))}</p>
+<div class="cs"><span class="ch"><i style="background:${H}"></i>${cap(b.col)}</span>${b.bio?'<span class="ch bio2">Bio</span>':''}${b.rach?'<span class="ch">À racheter</span>':''}</div>
+<div class="facts">${b.note?`<div><b class="gold">${'★'.repeat(b.note)}${'☆'.repeat(5-b.note)}</b><small>Ma note</small></div>`:''}${b.prix!=null?`<div><b>${b.prix} €</b><small>Prix</small></div>`:''}<div><b>${b.qte>0?b.qte:'Bu'}</b><small>${b.qte>0?(b.qte>1?'bouteilles':'bouteille')+' en cave':'plus en cave'}</small></div></div>
+${sec('Terroir',`<div class="cs">${cs(b.ter)}</div>`.replace('<div class="cs"></div>',''))}${sec('Accords mets-vins',`<div class="cs">${cs(b.acc)}</div>`.replace('<div class="cs"></div>',''))}${sec('Mon avis',b.com?`<p>${esc(b.com)}</p>`:'')}${sec('Le conseil du caviste',b.cav?`<p class="q">${esc(b.cav)}</p>`:'')}
+${d?`<small class="dt">Ajouté le ${d}</small>`:''}</div>
+<div class="act"><button class="btn sec" id="vd">Dupliquer</button><button class="btn" id="ve">Modifier</button></div>`;
+ $('#vx').onclick=()=>$('#vw').close();$('#ve').onclick=()=>{$('#vw').close();edit(vb)};$('#vd').onclick=()=>{$('#vw').close();edit(vb,true)};
+ if(!$('#vw').open)$('#vw').showModal();$('#vw').scrollTop=0}
+$('#list').onclick=e=>{const r=e.target.closest('.row');if(r)show(all.find(b=>b.id==r.dataset.id))};
+$('#add').onclick=()=>edit();$('#cx').onclick=()=>{$('#dlg').close();const b=all.find(x=>x.id==cur.id);if(b)show(b)};$('#bk').onclick=backup;$('#warn').onclick=backup;
 $('#imp').onchange=e=>{if(e.target.files[0])imp(e.target.files[0]);e.target.value=''};
 $('#ftg').onclick=()=>$('#fl').hidden=!$('#fl').hidden;
 $('#fx').onclick=()=>{document.querySelectorAll('#fl select,#fl input,#q').forEach(i=>i.type==='checkbox'?i.checked=false:i.value=i.tagName==='SELECT'&&i.id==='fn'?'0':'');render()};
 for(const s of['#q','#fc','#fn','#ftr','#fa','#fp','#fv','#fb','#fr'])['input','change'].forEach(ev=>$(s).addEventListener(ev,render));
 $('#st').onclick=e=>{const n=+e.target.dataset.n;if(n){cur.note=cur.note===n?0:n;stars()}};
-$('#rm').onclick=async()=>{if(confirm('Supprimer ce vin ?')){await tx('readwrite',s=>s.delete(cur.id));$('#dlg').close();load()}};
+$('#rm').onclick=async()=>{if(confirm('Supprimer ce vin ?')){await tx('readwrite',s=>s.delete(cur.id));dirty();$('#dlg').close();load()}};
 for(const s of['#cam','#gal'])$(s).onchange=async e=>{const f=e.target.files[0];if(f){cur.photo=await shrink(f);pv()}e.target.value=''};
 $('#f').addEventListener('keydown',e=>{if(e.target.matches('.tg input')&&(e.key==='Enter'||e.key===',')){e.preventDefault();addTag(e.target)}});
 $('#f').addEventListener('change',e=>{if(e.target.matches('.tg input'))addTag(e.target)});
 $('#f').addEventListener('click',e=>{const b=e.target.closest('.tg button');if(b){const k=b.parentNode.parentNode.id.slice(2);T[k].splice(+b.dataset.i,1);tags(k)}});
-$('#f').onsubmit=async e=>{e.preventDefault();const f=e.target,
+$('#f').onsubmit=async e=>{e.preventDefault();const id=cur.id;const f=e.target,
  b={...cur,nom:f.nom.value.trim(),dom:f.dom.value.trim(),mil:f.mil.value,col:f.col.value,ter:T.ter,acc:T.acc,prix:f.prix.value===''?null:+f.prix.value,qte:+f.qte.value||0,note:cur.note||0,com:f.com.value.trim(),cav:f.cav.value.trim(),rach:f.rach.checked,bio:f.bio.checked,date:cur.date||new Date().toISOString().slice(0,10)};
- await tx('readwrite',s=>s.put(b));$('#dlg').close();load()};
+ await tx('readwrite',s=>s.put(b));dirty();$('#dlg').close();await load();if(id){const nb=all.find(x=>x.id==id);if(nb)show(nb)}};
 (async()=>{
  $('#f').col.innerHTML=COL.map(c=>`<option value="${c}">${cap(c)}</option>`).join('');
  $('#fc').innerHTML='<option value="">Toutes les couleurs</option>'+COL.map(c=>`<option value="${c}">${cap(c)}</option>`).join('');
