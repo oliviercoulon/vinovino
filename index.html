@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fbf6f6">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
-<title>Ma cave</title>
+<title>VinoVino</title>
 <style>
 *{box-sizing:border-box}[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
@@ -64,7 +64,7 @@ h1{letter-spacing:-.03em}.bar input{border-radius:99px;border-color:transparent}
 .q{border-left:3px solid var(--acc);padding-left:12px}.dt{color:var(--mut)}
 .act{position:sticky;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 20px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(#fbf6f600,var(--bg) 35%)}
 </style></head><body>
-<header><h1>Ma cave</h1><div><button class="lnk" id="bk">Sauvegarder</button><label class="lnk">Importer<input type="file" id="imp" accept=".json,application/json" hidden></label></div></header>
+<header><h1>VinoVino</h1><div><button class="lnk" id="bk">Sauvegarder</button><label class="lnk">Importer<input type="file" id="imp" accept=".json,application/json" hidden></label></div></header>
 <button id="warn" hidden></button>
 <div class="bar"><input id="q" type="search" placeholder="Rechercher un vin"><button class="lnk" id="ftg">Filtres</button></div>
 <section id="fl" hidden>
@@ -140,7 +140,7 @@ const addTag=i=>{const k=i.parentNode.id.slice(2);let v=i.value.replace(/,/g,'')
 const shrink=async f=>{const m=await createImageBitmap(f),k=Math.min(1,1200/Math.max(m.width,m.height)),c=document.createElement('canvas');c.width=Math.round(m.width*k);c.height=Math.round(m.height*k);c.getContext('2d').drawImage(m,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.8))};
 const b2d=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
 async function backup(){
- const rows=await Promise.all(all.map(async b=>({...b,photo:b.photo?await b2d(b.photo):null}))),name='cave-'+new Date().toISOString().slice(0,10)+'.json',
+ const rows=await Promise.all(all.map(async b=>({...b,photo:b.photo?await b2d(b.photo):null}))),name='vinovino-'+new Date().toISOString().slice(0,10)+'.json',
  file=new File([JSON.stringify({v:1,rows})],name,{type:'application/json'});
  try{if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:name});else throw 0}
  catch(e){if(e&&e.name==='AbortError')return;const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click()}
@@ -148,7 +148,7 @@ async function backup(){
 async function imp(file){try{const d=JSON.parse(await file.text());if(!Array.isArray(d.rows))throw 0;
  if(!confirm('Remplacer la cave actuelle par '+d.rows.length+' vin(s) du fichier ?'))return;
  const rows=await Promise.all(d.rows.map(async r=>({...r,photo:r.photo?await(await fetch(r.photo)).blob():null})));
- await tx('readwrite',s=>{s.clear();rows.forEach(r=>s.put(r))});localStorage.setItem('unsaved',0);await load()}catch{alert('Ce fichier n’est pas une sauvegarde de Ma cave.')}}
+ await tx('readwrite',s=>{s.clear();rows.forEach(r=>s.put(r))});localStorage.setItem('unsaved',0);await load()}catch{alert('Ce fichier n’est pas une sauvegarde de VinoVino.')}}
 function show(b){vb=b;vu&&URL.revokeObjectURL(vu);vu=b.photo?URL.createObjectURL(b.photo):'';
  const H=HEX[b.col],cs=a=>a.map(x=>`<span class="ch">${esc(x)}</span>`).join(''),sec=(t,h)=>h?`<section><h3>${t}</h3>${h}</section>`:'',
  d=b.date?new Date(b.date).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):'';
