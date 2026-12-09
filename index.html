@@ -63,8 +63,9 @@ h1{letter-spacing:-.03em}.bar input{border-radius:99px;border-color:transparent}
 .vb section{display:grid;gap:8px}.vb h3{margin:0;font:600 .85rem var(--f);color:var(--mut)}.vb p{margin:0}
 .q{border-left:3px solid var(--acc);padding-left:12px}.dt{color:var(--mut)}
 .act{position:sticky;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 20px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(#fbf6f600,var(--bg) 35%)}
+#ver{color:var(--mut);font-size:.75rem;text-align:center;margin:28px 0 0}
 </style></head><body>
-<header><h1>VinoVino</h1><div><button class="lnk" id="bk">Sauvegarder</button><label class="lnk">Importer<input type="file" id="imp" accept=".json,application/json" hidden></label></div></header>
+<header><h1>VinoVino</h1><div><button class="lnk" id="bk">Sauvegarder</button><label class="lnk">Importer<input type="file" id="imp" hidden></label></div></header>
 <button id="warn" hidden></button>
 <div class="bar"><input id="q" type="search" placeholder="Rechercher un vin"><button class="lnk" id="ftg">Filtres</button></div>
 <section id="fl" hidden>
@@ -79,6 +80,7 @@ h1{letter-spacing:-.03em}.bar input{border-radius:99px;border-color:transparent}
 </section>
 <p id="cnt"></p>
 <main id="list"></main>
+<p id="ver"></p>
 <button id="add" aria-label="Ajouter un vin"><b>+</b><span>Ajouter</span></button>
 <datalist id="d-ter"></datalist><datalist id="d-acc"></datalist>
 <dialog id="vw"><div id="vc"></div></dialog>
@@ -140,10 +142,10 @@ const addTag=i=>{const k=i.parentNode.id.slice(2);let v=i.value.replace(/,/g,'')
 const shrink=async f=>{const m=await createImageBitmap(f),k=Math.min(1,1200/Math.max(m.width,m.height)),c=document.createElement('canvas');c.width=Math.round(m.width*k);c.height=Math.round(m.height*k);c.getContext('2d').drawImage(m,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.8))};
 const b2d=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
 async function backup(){
- const rows=await Promise.all(all.map(async b=>({...b,photo:b.photo?await b2d(b.photo):null}))),name='vinovino-'+new Date().toISOString().slice(0,10)+'.json',
- file=new File([JSON.stringify({v:1,rows})],name,{type:'application/json'});
+ const rows=await Promise.all(all.map(async b=>({...b,photo:b.photo?await b2d(b.photo):null}))),name='vinovino-'+new Date().toISOString().slice(0,10)+'.txt',
+ file=new File([JSON.stringify({v:1,rows})],name,{type:'text/plain'});
  try{if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:name});else throw 0}
- catch(e){if(e&&e.name==='AbortError')return;const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click()}
+ catch(e){if(e&&e.name==='AbortError')return;const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click();alert('Le menu Partager n’est pas disponible : le fichier '+name+' a été enregistré dans Téléchargements.')}
  localStorage.setItem('lastBackup',Date.now());localStorage.setItem('unsaved',0);render()}
 async function imp(file){try{const d=JSON.parse(await file.text());if(!Array.isArray(d.rows))throw 0;
  if(!confirm('Remplacer la cave actuelle par '+d.rows.length+' vin(s) du fichier ?'))return;
@@ -181,7 +183,10 @@ $('#f').onsubmit=async e=>{e.preventDefault();const id=cur.id;const f=e.target,
  $('#fc').innerHTML='<option value="">Toutes les couleurs</option>'+COL.map(c=>`<option value="${c}">${cap(c)}</option>`).join('');
  db=await new Promise((ok,ko)=>{const r=indexedDB.open('cave',1);r.onupgradeneeded=()=>r.result.createObjectStore('b',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
  await load();
- if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+ if('serviceWorker'in navigator){const had=!!navigator.serviceWorker.controller;let rl=0;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl&&!$('#dlg').open){rl=1;location.reload()}});
+  navigator.serviceWorker.register('sw.js')}
+ if(window.caches)caches.keys().then(k=>{const v=k.filter(x=>x.startsWith('vinovino-')).sort((a,b)=>parseInt(a.split('-v')[1])-parseInt(b.split('-v')[1])).pop();$('#ver').textContent=v?'VinoVino, version '+v.split('-v')[1]:''});
  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 })();
 </script></body></html>
